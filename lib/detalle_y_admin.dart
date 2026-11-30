@@ -40,6 +40,37 @@ class DetalleAppPage extends StatelessWidget {
         .where((e) => e.isNotEmpty)
         .toList();
 
+        void abrirVisorZoom(String url) {
+      showDialog(
+        context: context,
+        builder: (ctx) => Dialog(
+          backgroundColor: Colors.black87,
+          insetPadding: const EdgeInsets.all(12),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              InteractiveViewer(
+                minScale: 0.8,
+                maxScale: 4.5,
+                child: Image.network(url, fit: BoxFit.contain),
+              ),
+              Positioned(
+                top: 10,
+                right: 10,
+                child: CircleAvatar(
+                  backgroundColor: Colors.black54,
+                  child: IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white),
+                    onPressed: () => Navigator.of(ctx).pop(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
@@ -55,6 +86,31 @@ class DetalleAppPage extends StatelessWidget {
           titulo,
           style: const TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 18),
         ),
+        actions: [
+          if (SupabaseService.esAdmin)
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: TextButton.icon(
+                onPressed: () async {
+                  final todas = await SupabaseService.client
+                      .from('aplicaciones')
+                      .select()
+                      .order('orden', ascending: true);
+                  if (context.mounted) {
+                    Navigator.of(context).pop();
+                    mostrarPanelAdminApps(
+                      context,
+                      List<Map<String, dynamic>>.from(todas),
+                      appPreseleccionada: app,
+                    );
+                  }
+                },
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                label: const Text('Editar App'),
+                style: TextButton.styleFrom(foregroundColor: const Color(0xFF0284C7)),
+              ),
+            ),
+        ],
       ),
       body: SingleChildScrollView(
         child: Center(
@@ -84,17 +140,39 @@ class DetalleAppPage extends StatelessWidget {
                         final esAncho = constraints.maxWidth > 620;
                         final widgetImagen = ClipRRect(
                           borderRadius: BorderRadius.circular(14),
-                          child: SizedBox(
-                            width: esAncho ? 220 : double.infinity,
-                            height: 150,
+                          child: Container(
+                            width: esAncho ? 240 : double.infinity,
+                            height: 200,
+                            color: const Color(0xFFF1F5F9),
                             child: (imgPortada != null && imgPortada.isNotEmpty)
-                                ? Image.network(imgPortada, fit: BoxFit.cover)
-                                : Container(
-                                    color: const Color(0xFFE0F2FE),
-                                    child: const Icon(Icons.apps_rounded, size: 54, color: Color(0xFF0284C7)),
-                                  ),
+                                ? InkWell(
+                                    onTap: () => abrirVisorZoom(imgPortada),
+                                    child: Stack(
+                                      fit: StackFit.expand,
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.all(8.0),
+                                          child: Image.network(imgPortada, fit: BoxFit.contain),
+                                        ),
+                                        Positioned(
+                                          bottom: 8,
+                                          right: 8,
+                                          child: Container(
+                                            padding: const EdgeInsets.all(5),
+                                            decoration: BoxDecoration(
+                                              color: Colors.black54,
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            child: const Icon(Icons.zoom_in_rounded, color: Colors.white, size: 18),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                : const Icon(Icons.apps_rounded, size: 54, color: Color(0xFF0284C7)),
                           ),
                         );
+
 
                         final widgetInfo = Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -171,14 +249,14 @@ class DetalleAppPage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 22),
-                  if (galeria.isNotEmpty) ...[
+                                   if (galeria.isNotEmpty) ...[
                     const Text(
-                      'Capturas de pantalla',
+                      'Capturas de pantalla (toca para ampliar)',
                       style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
                     ),
                     const SizedBox(height: 12),
                     SizedBox(
-                      height: 210,
+                      height: 270,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: galeria.length,
@@ -186,45 +264,35 @@ class DetalleAppPage extends StatelessWidget {
                         itemBuilder: (context, idx) {
                           final urlFoto = galeria[idx];
                           return GestureDetector(
-                            onTap: () {
-                              showDialog(
-                                context: context,
-                                builder: (ctx) => Dialog(
-                                  backgroundColor: Colors.transparent,
-                                  child: Stack(
-                                    alignment: Alignment.topRight,
-                                    children: [
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(16),
-                                        child: Image.network(urlFoto, fit: BoxFit.contain),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.all(8.0),
-                                        child: CircleAvatar(
-                                          backgroundColor: Colors.black54,
-                                          child: IconButton(
-                                            icon: const Icon(Icons.close, color: Colors.white),
-                                            onPressed: () => Navigator.of(ctx).pop(),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
+                            onTap: () => abrirVisorZoom(urlFoto),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(14),
                               child: Container(
+                                width: 210,
+                                height: 270,
+                                padding: const EdgeInsets.all(6),
                                 decoration: BoxDecoration(
+                                  color: const Color(0xFFF1F5F9),
                                   border: Border.all(color: const Color(0xFFE2E8F0)),
                                   borderRadius: BorderRadius.circular(14),
                                 ),
-                                child: Image.network(
-                                  urlFoto,
-                                  height: 210,
-                                  width: 310,
-                                  fit: BoxFit.cover,
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    Image.network(urlFoto, fit: BoxFit.contain),
+                                    Positioned(
+                                      bottom: 6,
+                                      right: 6,
+                                      child: Container(
+                                        padding: const EdgeInsets.all(5),
+                                        decoration: BoxDecoration(
+                                          color: Colors.black54,
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: const Icon(Icons.zoom_in_rounded, color: Colors.white, size: 16),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
@@ -309,8 +377,10 @@ class DetalleAppPage extends StatelessWidget {
 }
 Future<void> mostrarPanelAdminApps(
   BuildContext context,
-  List<Map<String, dynamic>> appsIniciales,
-) async {
+  List<Map<String, dynamic>> appsIniciales, {
+  Map<String, dynamic>? appPreseleccionada,
+}) async {
+
   final tituloCtrl = TextEditingController();
   final subtituloCtrl = TextEditingController();
   final categoriaCtrl = TextEditingController(text: 'Productividad');
@@ -333,6 +403,29 @@ Future<void> mostrarPanelAdminApps(
   
   bool tokenGuardado = false;
   List<Map<String, dynamic>> listaApps = List<Map<String, dynamic>>.from(appsIniciales);
+
+    void cargarAppEnFormulario(Map<String, dynamic> app) {
+    idEditando = app['id'].toString();
+    tituloCtrl.text = app['titulo'] ?? '';
+    subtituloCtrl.text = app['subtitulo'] ?? '';
+    categoriaCtrl.text = app['categoria'] ?? 'General';
+    descLargaCtrl.text = app['descripcion_larga'] ?? '';
+    manualCtrl.text = app['manual_uso'] ?? '';
+    urlCtrl.text = app['enlace_url'] ?? '';
+    textoBotonCtrl.text = app['texto_boton'] ?? 'Abrir Aplicación';
+    portadaExistente = app['imagen_portada'];
+    bytesPortadaNueva = null;
+    nombrePortadaNueva = null;
+    galeriaExistente = (app['galeria_imagenes'] as List<dynamic>? ?? [])
+        .map((e) => e.toString())
+        .toList();
+    galeriaNueva = [];
+  }
+
+  if (appPreseleccionada != null) {
+    cargarAppEnFormulario(appPreseleccionada);
+  }
+
 
   SupabaseService.obtenerTokenGithub().then((val) {
     if (val != null && val.isNotEmpty) {
@@ -501,52 +594,76 @@ Future<void> mostrarPanelAdminApps(
                   ),
                   const SizedBox(height: 10),
 
-                  TextField(
+                                    TextField(
                     controller: subtituloCtrl,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Descripción corta (se muestra en la tarjeta)',
                       isDense: true,
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
+                      suffixIcon: IconButton(
+                        tooltip: 'Borrar texto',
+                        icon: const Icon(Icons.clear, size: 18),
+                        onPressed: () => setStateModal(() => subtituloCtrl.clear()),
+                      ),
                     ),
                   ),
+
                   const SizedBox(height: 10),
 
-                  TextField(
+                                    TextField(
                     controller: descLargaCtrl,
                     maxLines: 3,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Descripción detallada (pantalla de detalle)',
                       isDense: true,
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
+                      suffixIcon: IconButton(
+                        tooltip: 'Borrar texto',
+                        icon: const Icon(Icons.clear, size: 18),
+                        onPressed: () => setStateModal(() => descLargaCtrl.clear()),
+                      ),
                     ),
                   ),
+
                   const SizedBox(height: 10),
 
-                  TextField(
+                                    TextField(
                     controller: manualCtrl,
                     maxLines: 4,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Manual de Uso / Instrucciones paso a paso',
                       hintText: '1. Inicia sesión...\n2. Configura...',
                       isDense: true,
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
+                      suffixIcon: IconButton(
+                        tooltip: 'Borrar texto',
+                        icon: const Icon(Icons.clear, size: 18),
+                        onPressed: () => setStateModal(() => manualCtrl.clear()),
+                      ),
                     ),
                   ),
+
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      Expanded(
+                                            Expanded(
                         flex: 3,
                         child: TextField(
                           controller: urlCtrl,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: 'URL de la App o Descarga',
                             hintText: 'https://...',
                             isDense: true,
-                            border: OutlineInputBorder(),
+                            border: const OutlineInputBorder(),
+                            suffixIcon: IconButton(
+                              tooltip: 'Borrar URL',
+                              icon: const Icon(Icons.clear, size: 18),
+                              onPressed: () => setStateModal(() => urlCtrl.clear()),
+                            ),
                           ),
                         ),
                       ),
+
                       const SizedBox(width: 10),
                       Expanded(
                         flex: 2,
@@ -627,32 +744,60 @@ Future<void> mostrarPanelAdminApps(
 
                   Row(
                     children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          icon: const Icon(Icons.image_outlined, size: 18),
-                          label: Text(
-                            nombrePortadaNueva != null
-                                ? 'Portada: $nombrePortadaNueva'
-                                : (portadaExistente != null ? 'Cambiar Portada' : 'Elegir Portada'),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          onPressed: () async {
-                            final picker = ImagePicker();
-                            final img = await picker.pickImage(
-                              source: ImageSource.gallery,
-                              maxWidth: 1200,
-                              imageQuality: 85,
-                            );
-                            if (img != null) {
-                              final bytes = await img.readAsBytes();
-                              setStateModal(() {
-                                bytesPortadaNueva = bytes;
-                                nombrePortadaNueva = img.name;
-                              });
-                            }
-                          },
+                                            Expanded(
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                icon: const Icon(Icons.image_outlined, size: 18),
+                                label: Text(
+                                  nombrePortadaNueva != null
+                                      ? 'Portada: $nombrePortadaNueva'
+                                      : (portadaExistente != null ? 'Cambiar Portada' : 'Elegir Portada'),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                onPressed: () async {
+                                  final picker = ImagePicker();
+                                  final img = await picker.pickImage(
+                                    source: ImageSource.gallery,
+                                    maxWidth: 1200,
+                                    imageQuality: 85,
+                                  );
+                                  if (img != null) {
+                                    final bytes = await img.readAsBytes();
+                                    setStateModal(() {
+                                      bytesPortadaNueva = bytes;
+                                      nombrePortadaNueva = img.name;
+                                    });
+                                  }
+                                },
+                              ),
+                            ),
+                            if (portadaExistente != null || bytesPortadaNueva != null)
+                              IconButton(
+                                tooltip: 'Eliminar imagen de portada',
+                                icon: const Icon(Icons.delete_outline, color: Color(0xFFDC2626), size: 20),
+                                onPressed: () async {
+                                  if (portadaExistente != null) {
+                                    await SupabaseService.borrarImagen(portadaExistente);
+                                    if (idEditando != null) {
+                                      await SupabaseService.client
+                                          .from('aplicaciones')
+                                          .update({'imagen_portada': null})
+                                          .eq('id', idEditando!);
+                                    }
+                                  }
+                                  setStateModal(() {
+                                    portadaExistente = null;
+                                    bytesPortadaNueva = null;
+                                    nombrePortadaNueva = null;
+                                  });
+                                },
+                              ),
+                          ],
                         ),
                       ),
+
                       const SizedBox(width: 10),
                       Expanded(
                         child: OutlinedButton.icon(

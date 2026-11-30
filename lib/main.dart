@@ -465,21 +465,27 @@ class _TarjetaApp extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
+                       Expanded(
               flex: 5,
               child: InkWell(
                 onTap: abrirDetalle,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (imgPortada != null && imgPortada.isNotEmpty)
-                      Image.network(
-                        imgPortada,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => _placeholderPortada(),
-                      )
-                    else
-                      _placeholderPortada(),
+                child: Container(
+                  color: const Color(0xFFF1F5F9),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (imgPortada != null && imgPortada.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Image.network(
+                            imgPortada,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, __, ___) => _placeholderPortada(),
+                          ),
+                        )
+                      else
+                        _placeholderPortada(),
+
                     Positioned(
                       top: 10,
                       left: 10,
@@ -501,6 +507,7 @@ class _TarjetaApp extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
               ),
             ),
             Expanded(
