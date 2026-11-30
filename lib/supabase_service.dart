@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SupabaseService {
-  static const String supabaseUrl = 'https://supabase.co';
+  static const String supabaseUrl = 'https://fspnxqbxyqzihrtaytxz.supabase.co';
   static const String supabaseAnonKey = 'sb_publishable_X_dZWHJDGBdAyPeigGF4Ug_lolF05qP';
   static const String adminEmail = 'desarrollosia.felix@gmail.com';
 
