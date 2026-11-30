@@ -5,7 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SupabaseService {
   static const String supabaseUrl = 'https://fspnxqbxyqzihrtaytxz.supabase.co';
-  static const String supabaseAnonKey = 'sb_publishable_X_dZWHJDGBdAyPeigGF4Ug_lolF05qP';
+  static const String supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZzcG54cWJ4eXF6aWhydGF5dHh6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5OTQxMjYsImV4cCI6MjExMTU3MDEyNn0.6bIf_Fihp4CRzNJ4Kwjn_ritQZyScowNVkcbfG2gT_Q';
   static const String adminEmail = 'desarrollosia.felix@gmail.com';
 
   // Configuración del repositorio de GitHub para Releases automáticos
