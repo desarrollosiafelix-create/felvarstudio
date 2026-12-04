@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'supabase_service.dart';
 import 'detalle_y_admin.dart';
+import 'nosotros_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -250,6 +251,28 @@ class _CatalogoPublicoPageState extends State<CatalogoPublicoPage> {
           ],
         ),
         actions: [
+
+           // --- BOTÓN NUEVO: QUIÉNES SOMOS Y CONTACTO ---
+          TextButton.icon(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const NosotrosPage()),
+              );
+            },
+            icon: const Icon(Icons.person_outline_rounded, size: 19),
+            label: const Text(
+              'Nosotros',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+            ),
+            style: TextButton.styleFrom(
+              foregroundColor: const Color(0xFF0F172A),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+            ),
+          ),
+          const SizedBox(width: 4),
+          // --- FIN BOTÓN NUEVO ---
+
+
           if (esAdmin) ...[
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),

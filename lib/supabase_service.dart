@@ -150,4 +150,58 @@ class SupabaseService {
     final assetData = jsonDecode(uploadResp.body);
     return assetData['browser_download_url'] as String;
   }
-}
+
+  
+
+  // --- CÓDIGO NUEVO A AGREGAR AQUÍ ---
+
+  // Leer la información de la sección "¿Quiénes somos?" y contacto
+  static Future<Map<String, dynamic>> obtenerInfoNosotros() async {
+    try {
+      final res = await client
+          .from('info_nosotros')
+          .select()
+          .eq('id', 1)
+          .maybeSingle();
+      if (res != null) return Map<String, dynamic>.from(res);
+    } catch (_) {}
+
+    return {
+      'id': 1,
+      'titulo': 'Felvar Studio',
+      'subtitulo': 'Desarrollo de Software y Soluciones Digitales',
+      'descripcion': 'Soluciones digitales y aplicaciones a la medida.',
+      'foto_url': null,
+      'correo': adminEmail,
+      'telefono': '',
+      'whatsapp': '',
+    };
+  }
+
+  // Guardar o actualizar la información de "¿Quiénes somos?" y contacto
+  static Future<void> guardarInfoNosotros({
+    required String titulo,
+    required String subtitulo,
+    required String descripcion,
+    String? fotoUrl,
+    required String correo,
+    required String telefono,
+    required String whatsapp,
+  }) async {
+    await client.from('info_nosotros').upsert({
+      'id': 1,
+      'titulo': titulo.trim(),
+      'subtitulo': subtitulo.trim(),
+      'descripcion': descripcion.trim(),
+      'foto_url': fotoUrl,
+      'correo': correo.trim(),
+      'telefono': telefono.trim(),
+      'whatsapp': whatsapp.trim(),
+      'actualizado_at': DateTime.now().toUtc().toIso8601String(),
+    });
+  }
+
+ 
+
+} // <-- Esta es la última llave que cierra la clase SupabaseService
+
