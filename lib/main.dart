@@ -261,7 +261,7 @@ class _CatalogoPublicoPageState extends State<CatalogoPublicoPage> {
             },
             icon: const Icon(Icons.person_outline_rounded, size: 19),
             label: const Text(
-              'Quienes Somos',
+              '¿Quienes Somos?',
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
             ),
             style: TextButton.styleFrom(
