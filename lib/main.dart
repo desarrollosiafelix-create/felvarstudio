@@ -222,7 +222,7 @@ class _CatalogoPublicoPageState extends State<CatalogoPublicoPage> {
     final esAdmin = SupabaseService.esAdmin;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFE2E8F0),
       appBar: AppBar(
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
@@ -261,7 +261,7 @@ class _CatalogoPublicoPageState extends State<CatalogoPublicoPage> {
             },
             icon: const Icon(Icons.person_outline_rounded, size: 19),
             label: const Text(
-              'Nosotros',
+              'Quienes Somos',
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
             ),
             style: TextButton.styleFrom(
@@ -470,20 +470,21 @@ class _TarjetaApp extends StatelessWidget {
       );
     }
 
-    return Container(
+        return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFCBD5E1), width: 1.2), // <-- BORDE MÁS DEFINIDO
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            color: const Color(0xFF0F172A).withValues(alpha: 0.08), // <-- SOMBRA MÁS NÍTIDA
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: ClipRRect(
+
         borderRadius: BorderRadius.circular(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
